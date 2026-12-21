@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/certificates/verify",
+      "destination": "https://certificates.eloratechinstitute.com/verify"
+    },
+    {
+      "source": "/certificates/verify/:token",
+      "destination": "https://certificates.eloratechinstitute.com/verify/:token"
+    }
+  ]
+}

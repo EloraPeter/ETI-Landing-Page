@@ -468,148 +468,84 @@
     // ================================================================
     //  UPCOMING COHORTS
     // ================================================================
-    // TODO(API): This static array is a placeholder. The eventual data
-    // shape should match what the ETI Cohort admin dashboard produces
-    // (https://github.com/EloraPeter/ETI-cohort). When that API exists,
-    // replace `getCohorts()` below with a fetch() call to it — nothing
-    // in renderCohorts() or the markup needs to change, since it only
-    // depends on this data shape:
-    //   { id, title, program, startDate, endDate, duration, format,
-    //     schedule, tuition, slots, slotsTaken, status, applicationUrl,
-    //     description, featured }
-    const COHORTS_DATA = [
-        {
-            id: 'sep-2026-web-dev-ai',
-            title: 'September 2026 Web Development with AI Cohort',
-            program: 'Web Development with AI',
-            startDate: '2026-09-15',
-            duration: '7 weeks',
-            format: 'Online',
-            schedule: 'Weekday evenings + weekend project labs',
-            tuition: '₦250,000',
-            slots: 50,
-            status: 'open', // open | soon | full | coming
-            applicationUrl: 'https://cohort.eloratechinstitute.com/',
-            description: 'Learn modern web development enhanced with AI‑assisted workflows, frameworks, APIs, and automation tools.',
-            featured: true
-        },
-        {
-            id: 'nov-2026-python-beginners',
-            title: 'November 2026 Python for Beginners Cohort',
-            program: 'Python for Beginners',
-            startDate: '2026-11-03',
-            duration: '8 weeks',
-            format: 'Hybrid',
-            schedule: 'Weekday evenings',
-            tuition: 'Contact ETI',
-            slots: 40,
-            status: 'soon',
-            applicationUrl: 'https://cohort.eloratechinstitute.com/',
-            description: 'Start your programming journey — fundamentals, problem‑solving, and your first real applications.',
-            featured: false
-        },
-        {
-            id: 'q1-2027-ui-ux',
-            title: 'Q1 2027 UI/UX Design Cohort',
-            program: 'UI/UX Design',
-            startDate: 'TBA',
-            duration: '10 weeks',
-            format: 'Hybrid',
-            schedule: 'TBA',
-            tuition: 'Contact ETI',
-            slots: 30,
-            status: 'coming',
-            applicationUrl: '',
-            description: 'From user research and wireframing to high‑fidelity prototypes and design systems.',
-            featured: false
-        }
-    ];
-
-    // TODO(API): swap this for an async fetch to the ETI Cohort admin
-    // dashboard's public endpoint once it exists, e.g.:
-    //   async function getCohorts() {
-    //       const res = await fetch('https://api.eloratechinstitute.com/cohorts');
-    //       return res.json();
-    //   }
-    // renderCohorts() already awaits getCohorts(), so no other change
-    // will be needed here.
     async function getCohorts() {
-        return COHORTS_DATA;
+        const response = await fetch('/api/cohorts');
+        if (!response.ok) throw new Error('Cohorts unavailable');
+        const body = await response.json();
+        if (!Array.isArray(body.cohorts)) throw new Error('Invalid cohort list');
+        return body.cohorts;
     }
 
     const COHORT_STATUS_LABELS = {
-        open: 'Applications Open',
-        soon: 'Starting Soon',
-        full: 'Full',
-        coming: 'Coming Soon'
+        open: 'Applications Open', soon: 'Starting Soon', full: 'Full', coming: 'Coming Soon', completed: 'Completed'
     };
 
-    function formatCohortDate(dateStr) {
-        if (!dateStr || dateStr === 'TBA') return 'TBA';
-        const d = new Date(dateStr);
-        if (isNaN(d.getTime())) return dateStr;
-        return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    function formatCohortDate(value) {
+        if (!value || value === 'TBA') return 'TBA';
+        const date = new Date(value + 'T12:00:00Z');
+        return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-US', {
+            month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC'
+        });
     }
 
     async function renderCohorts() {
         const container = document.getElementById('cohortsContainer');
         if (!container) return;
-
-        container.innerHTML = '<p class="no-cohorts">Loading upcoming cohorts…</p>';
-
-        let cohorts = [];
+        container.textContent = 'Loading upcoming cohorts…';
+        let cohorts;
         try {
             cohorts = await getCohorts();
-        } catch (err) {
-            container.innerHTML = '<p class="no-cohorts">Unable to load upcoming cohorts right now. Please check back soon.</p>';
+        } catch {
+            container.textContent = 'Upcoming cohorts are temporarily unavailable. Please check back soon.';
             return;
         }
-
+        container.replaceChildren();
         if (!cohorts.length) {
-            container.innerHTML = '<p class="no-cohorts">No upcoming cohorts are scheduled right now — check back soon or join our Telegram community to get notified.</p>';
+            container.textContent = 'No upcoming cohorts are published yet. Check back soon.';
             return;
         }
-
-        container.innerHTML = cohorts.map(c => {
-            const statusClass = 'status-' + (c.status || 'coming');
-            const statusLabel = COHORT_STATUS_LABELS[c.status] || 'Coming Soon';
-            const isActionable = c.status === 'open' || c.status === 'soon';
-            const ctaLabel = c.status === 'full' ? 'Join Waitlist' : 'Apply Now';
-
-            return `
-            <div class="cohort-card${c.featured ? ' featured' : ''}">
-                <span class="cohort-status ${statusClass}">${statusLabel}</span>
-                <span class="cohort-program">${c.program}</span>
-                <h3>${c.title}</h3>
-                <p class="cohort-desc">${c.description}</p>
-                <div class="cohort-meta">
-                    <span><i class="far fa-calendar"></i> ${formatCohortDate(c.startDate)}</span>
-                    <span><i class="far fa-clock"></i> ${c.duration}</span>
-                    <span><i class="fas fa-laptop"></i> ${c.format}</span>
-                    <span><i class="fas fa-tag"></i> ${c.tuition}</span>
-                </div>
-                <div class="cohort-actions">
-                    ${isActionable && c.applicationUrl
-                    ? `<a href="${c.applicationUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm"><i class="fas fa-rocket"></i> ${ctaLabel}</a>`
-                    : `<a href="#" data-page="contact" class="btn btn-secondary btn-sm"><i class="fas fa-bell"></i> Get Notified</a>`
-                }
-                </div>
-            </div>`;
-        }).join('');
-
-        // Newly-injected [data-page] links need the same nav wiring as
-        // the static ones (they aren't present at initial page load).
-        container.querySelectorAll('[data-page]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const page = this.dataset.page;
-                if (page) {
-                    navigateTo(page);
-                    window.location.hash = '#' + page;
-                }
-            });
-        });
+        function element(tag, className, text) {
+            const node = document.createElement(tag);
+            node.className = className;
+            if (text) node.textContent = text;
+            return node;
+        }
+        for (const cohort of cohorts) {
+            const card = element('div', 'cohort-card');
+            const status = Object.hasOwn(COHORT_STATUS_LABELS, cohort.status) ? cohort.status : 'coming';
+            card.append(element('span', 'cohort-status status-' + (status === 'completed' ? 'full' : status), COHORT_STATUS_LABELS[status]));
+            card.append(element('span', 'cohort-program', cohort.program));
+            card.append(element('h3', '', cohort.title));
+            card.append(element('p', 'cohort-desc', cohort.description));
+            const meta = element('div', 'cohort-meta');
+            for (const value of [formatCohortDate(cohort.startDate), cohort.duration, cohort.format, cohort.tuition]) {
+                if (value) meta.append(element('span', '', value));
+            }
+            card.append(meta);
+            const actions = element('div', 'cohort-actions');
+            if (cohort.applicationUrl) {
+                const apply = element('a', 'btn btn-primary btn-sm', 'Apply Now');
+                apply.href = cohort.applicationUrl;
+                actions.append(apply);
+            }
+            const details = element('a', 'btn btn-secondary btn-sm', 'View Cohort');
+            details.href = cohort.viewUrl;
+            actions.append(details);
+            if (!cohort.applicationUrl && status !== 'completed') {
+                const notify = element('a', 'btn btn-secondary btn-sm', 'Get Notified');
+                notify.href = '#contact';
+                notify.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    navigateTo('contact');
+                    window.location.hash = '#contact';
+                });
+                actions.append(notify);
+            }
+            card.append(actions);
+            container.append(card);
+        }
     }
+
 
     // ================================================================
     //  PROJECT ENQUIRY FORM ("Work With ETI")
