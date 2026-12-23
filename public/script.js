@@ -541,25 +541,9 @@
             }
 
             try {
-                const response = await fetch('/api/project-enquiry', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const data = await response.json().catch(() => ({}));
-
-                if (!response.ok) {
-                    throw new Error(data.error || 'Failed to send your request.');
-                }
-
-                showToast(`Thanks, ${payload.name}! We've received your project details and will be in touch soon.`, 'success');
-                form.reset();
-            } catch (err) {
-                showToast(
-                    err.message || 'Something went wrong sending your request. Please try again or email us directly.',
-                    'error'
-                );
+                const body = Object.entries(payload).map(([key, value]) => `${key}: ${value || 'Not provided'}`).join('\n');
+                window.location.href = 'mailto:eloratechinstitute@gmail.com?subject=' + encodeURIComponent('ETI project enquiry: ' + payload.service) + '&body=' + encodeURIComponent(body);
+                showToast('Your email app should open with your enquiry. Please send the email to complete your request.', 'info');
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
@@ -570,6 +554,8 @@
     }
 
     // --- Initialise all ---
+    const footerYear = document.getElementById('footerYear');
+    if (footerYear) footerYear.textContent = String(new Date().getFullYear());
     initFromHash();
     initEcosystemLinks();
     initCourses();

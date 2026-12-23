@@ -1823,6 +1823,16 @@ h4,
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
 }
 
+a.ecosystem-card {
+    color: inherit;
+    text-decoration: none;
+}
+
+a.ecosystem-card:focus-visible {
+    outline: 3px solid #1d4ed8;
+    outline-offset: 3px;
+}
+
 .ecosystem-card i {
     font-size: 2.2rem;
     color: var(--eti-blue, #1e4b8a);

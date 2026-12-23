@@ -603,83 +603,6 @@
                 </div>
             </section>
 
-            <!-- Testimonials -->
-            <section class="testimonials-section">
-                <div class="container">
-                    <div class="section-header">
-                        <span class="label"><i class="fas fa-quote-right"></i>
-                            Testimonials</span>
-                        <h2>What Our Students Say</h2>
-                    </div>
-                    <div class="testimonials-grid">
-                        <div class="testimonial-card">
-                            <div class="stars">
-                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                            </div>
-                            <blockquote>
-                                “Before joining ETI, I struggled to learn
-                                web development on
-                                my own. The structured classes, practical
-                                assignments, and
-                                support from mentors helped me build real
-                                projects and become
-                                more confident as a developer.”
-                            </blockquote>
-                            <div class="author">
-                                <div class="avatar">EO</div>
-                                <div class="author-info">
-                                    <strong>Emeka O.</strong>
-                                    <span>Frontend Developer, Nigeria</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="testimonial-card">
-                            <div class="stars">
-                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                            </div>
-                            <blockquote>
-                                “ETI is more than just learning how to code.
-                                The community
-                                encouraged me to keep improving, collaborate
-                                with others, and
-                                approach technology with a problem-solving
-                                mindset.”
-                            </blockquote>
-                            <div class="author">
-                                <div class="avatar">CO</div>
-                                <div class="author-info">
-                                    <strong>Chiamaka O.</strong>
-                                    <span>UI/UX Designer, Nigeria</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="testimonial-card">
-                            <div class="stars">
-                                <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                            </div>
-                            <blockquote>
-                                “The practical approach at ETI made learning
-                                technology easier
-                                for me. I was able to move from basic
-                                concepts to building
-                                applications and understanding how real
-                                software projects are
-                                created.”
-                            </blockquote>
-                            <div class="author">
-                                <div class="avatar">AM</div>
-                                <div class="author-info">
-                                    <strong>Abigail M.</strong>
-                                    <span>Software Developer, Nigeria</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
             <!-- Community -->
             <section class="community-section" id="community">
                 <div class="container">
@@ -1633,7 +1556,7 @@
                             <p class="form-hint">The more detail you share, the better we can prepare for our first conversation.</p>
                         </div>
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-paper-plane"></i> Send Project Details
+                            <i class="fas fa-paper-plane"></i> Open Email Draft
                         </button>
                     </form>
                 </div>
@@ -1673,7 +1596,7 @@
             <section class="ecosystem-grid">
                 <div class="container">
                     <div class="grid">
-                        <div class="ecosystem-card">
+                        <a class="ecosystem-card" href="#courses" data-page="courses">
                             <i class="fas fa-graduation-cap"></i>
                             <h3>ETI Academy</h3>
                             <p>
@@ -1681,7 +1604,7 @@
                                 and hands-on
                                 projects.
                             </p>
-                        </div>
+                        </a>
                         <a class="ecosystem-card" id="ecosystemCommunityLink" href="#" target="_blank" rel="noopener noreferrer">
                             <i class="fas fa-users"></i>
                             <h3>ETI Community</h3>
@@ -1702,11 +1625,11 @@
                                 documentation.
                             </p>
                         </div>
-                        <div class="ecosystem-card">
+                        <a class="ecosystem-card" href="https://www.eloratechinstitute.com/certificates/verify">
                             <i class="fas fa-certificate"></i>
                             <h3>Certificate Verification</h3>
                             <p>Verify ETI certificates and credentials.</p>
-                        </div>
+                        </a>
                         <div class="ecosystem-card">
                             <i class="fas fa-briefcase"></i>
                             <h3>Careers</h3>
@@ -1733,12 +1656,12 @@
                             <p>Access ETI's AI-powered tools and
                                 resources.</p>
                         </div>
-                        <div class="ecosystem-card">
+                        <a class="ecosystem-card" href="https://cohort.eloratechinstitute.com/login">
                             <i class="fas fa-laptop"></i>
                             <h3>Student Portal</h3>
                             <p>Manage your learning, projects, and
                                 progress.</p>
-                        </div>
+                        </a>
                         <div class="ecosystem-card">
                             <i class="fas fa-building"></i>
                             <h3>Enterprise</h3>
@@ -2002,13 +1925,14 @@
                     </div>
                     <div class="footer-col">
                         <h4>Ecosystem</h4>
-                        <a href=" http://cohort.eloratechinstitute.com">Cohort Platform</a>
-                        <a href="#" style="opacity: 0.6">Learning Platform <span class="coming-soon">(coming)</span></a>
-                        <a href="#" style="opacity: 0.6">Certificate Verification <span class="coming-soon">(coming)</span></a>
+                        <a href="https://cohort.eloratechinstitute.com">Cohort Platform</a>
+                        <a href="https://www.eloratechinstitute.com/certificates">Certificate Hub</a>
+                        <a href="https://cohort.eloratechinstitute.com/login">Student Portal</a>
+                        <a href="https://www.eloratechinstitute.com/certificates/verify">Certificate Verification</a>
                     </div>
                 </div>
                 <div class="footer-bottom">
-                    <span>&copy; 2026 Elora Tech Institute. All rights reserved.</span>
+                    <span>&copy; <span id="footerYear">2026</span> Elora Tech Institute. All rights reserved.</span>
                     <div class="footer-socials">
                         <a href="https://www.tiktok.com/@eloratechinstitute" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
                         <a href="https://github.com/EloraPeter" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
