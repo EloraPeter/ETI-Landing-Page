@@ -470,12 +470,7 @@
             actions.append(details);
             if (!cohort.applicationUrl && status !== 'completed') {
                 const notify = element('a', 'btn btn-secondary btn-sm', 'Get Notified');
-                notify.href = '#contact';
-                notify.addEventListener('click', function (event) {
-                    event.preventDefault();
-                    navigateTo('contact');
-                    window.location.hash = '#contact';
-                });
+                notify.href = cohort.viewUrl;
                 actions.append(notify);
             }
             card.append(actions);

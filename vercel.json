@@ -5,6 +5,10 @@
       "destination": "https://certificates.eloratechinstitute.com/certificates"
     },
     {
+      "source": "/certificates/recovery",
+      "destination": "https://certificates.eloratechinstitute.com/recovery"
+    },
+    {
       "source": "/certificates/verify",
       "destination": "https://certificates.eloratechinstitute.com/verify"
     },
