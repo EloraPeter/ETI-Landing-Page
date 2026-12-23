@@ -14,7 +14,7 @@
      ============================================================ -->
 
         <!-- Core meta -->
-        <meta name="description" content="Elora Tech Institute (ETI) is a Nigerian technology institute training the next generation of African developers. 1,000+ students trained across 5 cohorts in web development, software engineering, AI, cybersecurity, and product design. September 2026 cohort applications open." />
+        <meta name="description" content="Explore practical technology courses and upcoming cohorts from Elora Tech Institute in web development, software engineering, AI, cybersecurity, and product design." />
         <meta name="keywords" content="Elora Tech Institute, ETI, coding bootcamp Nigeria, learn web development Nigeria, tech institute Nigeria, software engineering Nigeria, AI training Nigeria, Florence Ofuokwu, Asaba tech school" />
         <meta name="author" content="Elora Tech Institute" />
         <link rel="canonical" href="https://eloratechinstitute.com/" />
@@ -110,14 +110,14 @@
                 "mainEntity": [
                     { "@type": "Question", "name": "Who can learn web development at ETI?", "acceptedAnswer": { "@type": "Answer", "text": "ETI's programs are open to anyone in Nigeria, and internationally via online tracks, regardless of background. Web Development with AI and Python for Beginners are designed for complete beginners, while Software Engineering and Data Science suit learners who want a deeper, project-based dive." } },
                     { "@type": "Question", "name": "Is ETI suitable for complete beginners?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Programs including Python for Beginners and Web Development with AI assume no prior coding experience and start from fundamentals before moving into real, hands-on projects." } },
-                    { "@type": "Question", "name": "How long are ETI's programs?", "acceptedAnswer": { "@type": "Answer", "text": "Program length depends on the track. The Web Development with AI program runs 7 weeks, the core Web Development (Full-stack) program runs 10 weeks, and Mobile Development runs 14 weeks." } },
-                    { "@type": "Question", "name": "How much does an ETI program cost?", "acceptedAnswer": { "@type": "Answer", "text": "Pricing varies by program. The September 2026 Web Development with AI cohort is priced at 250,000 naira. Contact ETI directly for current pricing on other programs." } },
+                    { "@type": "Question", "name": "How long are ETI's programs?", "acceptedAnswer": { "@type": "Answer", "text": "Program length depends on the course and cohort. Check the current course or cohort listing for its published duration." } },
+                    { "@type": "Question", "name": "How much does an ETI program cost?", "acceptedAnswer": { "@type": "Answer", "text": "Pricing varies by program and is shown on current cohort listings when available. Contact ETI for current pricing." } },
                     { "@type": "Question", "name": "Does ETI teach React and Next.js?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. React, Next.js, APIs, databases, deployment, and SEO are core to ETI's Software Engineering and Web Development track." } },
                     { "@type": "Question", "name": "Are ETI programs online or in person?", "acceptedAnswer": { "@type": "Answer", "text": "Most ETI programs run in a hybrid format combining live online classes with hands-on project work; some tracks are fully online." } },
                     { "@type": "Question", "name": "Do ETI students build real projects?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, every ETI program is project-based. ETI students have built 30+ projects across 5 cohorts since 2021." } },
-                    { "@type": "Question", "name": "Does ETI provide certificates?", "acceptedAnswer": { "@type": "Answer", "text": "ETI issues certificates on program completion, with a dedicated certificate verification tool planned as part of its upcoming learning platform." } },
+                    { "@type": "Question", "name": "Does ETI provide certificates?", "acceptedAnswer": { "@type": "Answer", "text": "ETI issues certificates for eligible programs. Certificates can be checked at eloratechinstitute.com/certificates/verify." } },
                     { "@type": "Question", "name": "Where is Elora Tech Institute located?", "acceptedAnswer": { "@type": "Answer", "text": "Elora Tech Institute is based in Asaba, Delta State, Nigeria, founded by Florence Ofuokwu, serving students across Nigeria and, through online programs, across Africa." } },
-                    { "@type": "Question", "name": "How do I apply to Elora Tech Institute?", "acceptedAnswer": { "@type": "Answer", "text": "Applications for current cohorts open on the ETI Programs page, and prospective students can join the ETI Telegram community to be notified when new cohorts open." } }
+                    { "@type": "Question", "name": "How do I apply to Elora Tech Institute?", "acceptedAnswer": { "@type": "Answer", "text": "Check each cohort listing for its current application status. When applications are open, use its Apply Now button. Prospective students can also join the ETI Telegram community for updates." } }
                 ]
             }
         </script>
@@ -275,7 +275,7 @@
                                 </div>
                                 <div class="floating-badge" style="top: 8%; right: -4%">
                                     <i class="fas fa-graduation-cap"></i>
-                                    <span>2026 Cohort Open</span>
+                                    <span data-cohort-summary>Explore ETI cohorts</span>
                                 </div>
                                 <div class="floating-badge" style="bottom: 12%; left: -6%">
                                     <i class="fas fa-community"></i>
@@ -752,12 +752,11 @@
                     <h2>Ready to Build Africa's Future?</h2>
                     <p>
                         Take the first step toward a career in technology.
-                        Applications
-                        for the 2026 cohort are now open.
+                        <span data-cohort-availability>Explore upcoming cohorts and check each listing for current application availability.</span>
                     </p>
                     <div class="btn-group">
                         <a href="#" data-page="programs" class="btn btn-gold">
-                            <i class="fas fa-rocket"></i> Apply Now
+                            <i class="fas fa-rocket"></i> Explore Cohorts
                         </a>
                         <a href="#" data-page="contact" class="btn btn-outline-light">
                             <i class="fas fa-envelope"></i> Get in Touch
@@ -940,10 +939,8 @@
                 <div class="container">
                     <h1>Our Programs</h1>
                     <p>
-                        Join our <strong>September 2026 Cohort</strong> and
-                        build
-                        career-ready technology skills through practical,
-                        project-based
+                        Explore upcoming cohorts and build career-ready
+                        technology skills through practical, project-based
                         learning.
                     </p>
                     <a href="https://cohort.eloratechinstitute.com/"
@@ -1272,16 +1269,11 @@
             <!-- Filter Bar -->
             <section class="filter-section">
                 <div class="container">
-                    <div class="filter-bar" id="filterBar">
-                        <button class="filter-btn active" data-filter="all">All Courses</button>
-                        <button class="filter-btn" data-filter="web-dev">Web Development</button>
-                        <button class="filter-btn" data-filter="software-eng">Software Engineering</button>
-                        <button class="filter-btn" data-filter="ui-ux">UI/UX Design</button>
-                        <button class="filter-btn" data-filter="data-analytics">Data & Analytics</button>
-                        <button class="filter-btn" data-filter="programming">Programming</button>
-                        <button class="filter-btn" data-filter="ai">AI & Emerging Technology</button>
+                    <div class="filter-bar course-filters" id="filterBar">
+                        <label class="course-search"><span class="sr-only">Search courses</span><i class="fas fa-search" aria-hidden="true"></i><input id="courseSearch" type="search" placeholder="Search courses" autocomplete="off"></label>
+                        <label class="course-category-filter"><span class="sr-only">Filter by category</span><select id="courseCategory"><option value="">All categories</option></select></label>
                     </div>
-                    <div class="result-count" id="resultCount">All Courses · 9 courses</div>
+                    <div class="result-count" id="resultCount" aria-live="polite">Loading courses…</div>
                 </div>
             </section>
 
@@ -1295,12 +1287,6 @@
             </section>
 
             <!-- Upcoming Cohorts -->
-            <!-- TODO(API): cohort data currently comes from a local mock
-                 array in script.js (COHORTS_DATA). Once the ETI Cohort
-                 admin dashboard (github.com/EloraPeter/ETI-cohort) has a
-                 public endpoint, point getCohorts() at it — this markup
-                 and its container ID (#cohortsContainer) don't need to
-                 change. -->
             <section class="cohorts-section" id="cohorts">
                 <div class="container">
                     <div class="section-header">
@@ -1315,10 +1301,8 @@
             </section>
 
             <!-- Course Catalogue CTA and "Featured Program" static block removed
-                 here — the September 2026 Web Development with AI cohort is
-                 already highlighted (gold-bordered "featured" card + Register
-                 Now CTA) inside the dynamic Upcoming Cohorts grid above, so a
-                 separate static duplicate is no longer needed. The catalogue
+                 here because course and cohort listings are loaded from the
+                 cohort platform above. The catalogue
                  download CTA now appears once, after Certification below,
                  instead of immediately repeating the hero's download link. -->
 
@@ -1801,17 +1785,12 @@
 
                     <div class="faq-item">
                         <h3>How long are ETI's programs?</h3>
-                        <p>Program length depends on the track. For example, the Web
-                            Development with AI program runs 7 weeks, the core Web Development
-                            (Full-stack) program runs 10 weeks, and Mobile Development runs 14
-                            weeks. Each program page lists its exact duration and format.</p>
+                        <p>Program length depends on the course and cohort. Check the current course or cohort listing for its published duration and delivery format.</p>
                     </div>
 
                     <div class="faq-item">
                         <h3>How much does an ETI program cost?</h3>
-                        <p>Pricing varies by program. As an example, the September 2026 Web
-                            Development with AI cohort is ₦250,000. Reach out via our contact
-                            page or Telegram community for current pricing on other programs.</p>
+                        <p>Pricing varies by program and is shown on each cohort listing when available. Reach out via our contact page or Telegram community for current pricing.</p>
                     </div>
 
                     <div class="faq-item">
@@ -1836,9 +1815,7 @@
 
                     <div class="faq-item">
                         <h3>Does ETI provide certificates?</h3>
-                        <p>ETI issues certificates on program completion. A dedicated
-                            certificate verification tool is part of our upcoming learning
-                            platform.</p>
+                        <p>ETI issues certificates for eligible programs. You can verify a certificate at <a href="https://www.eloratechinstitute.com/certificates/verify">eloratechinstitute.com/certificates/verify</a>.</p>
                     </div>
 
                     <div class="faq-item">
@@ -1850,9 +1827,7 @@
 
                     <div class="faq-item">
                         <h3>How do I apply to ETI?</h3>
-                        <p>Applications for current cohorts are open on our Programs page.
-                            You can also join our <a href="https://t.me/eloratechinstitute" target="_blank" rel="noopener">Telegram community</a>
-                            to get notified when new cohorts open.</p>
+                        <p>Check each cohort listing for its current application status and link. You can also join our <a href="https://t.me/eloratechinstitute" target="_blank" rel="noopener">Telegram community</a> for updates when new cohorts open.</p>
                     </div>
 
                 </div>

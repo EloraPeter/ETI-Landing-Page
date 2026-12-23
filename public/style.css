@@ -2727,6 +2727,66 @@ h4,
     background: currentColor;
 }
 
+/* Course catalogue search, filters and touch layouts */
+.course-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 240px);
+    gap: 12px;
+}
+.course-search,
+.course-category-filter {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text-secondary);
+}
+.course-search input,
+.course-category-filter select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+}
+.course-search:focus-within,
+.course-category-filter:focus-within {
+    border-color: var(--eti-blue);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, .12);
+}
+.course-category-filter select option { color: var(--text-primary); background: white; }
+.course-card .btn { align-self: flex-start; margin-top: auto; }
+.course-card { min-width: 0; }
+.course-card h3,
+.course-card p { overflow-wrap: anywhere; }
+.cohort-card,
+.cohorts-grid { min-width: 0; }
+.cohorts-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+
+@media (max-width: 640px) {
+    .course-filters { grid-template-columns: 1fr; }
+    .course-search, .course-category-filter { width: 100%; }
+    .course-card { padding: 20px; }
+    .cohort-card { padding: 20px; }
+    .cohort-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+    .cohort-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .cohort-actions .btn { width: 100%; justify-content: center; }
+    .filter-section { padding-top: 18px; padding-bottom: 18px; }
+    .result-count { font-size: .875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .001ms !important; }
+}
+
 .cohort-status.status-open {
     background: rgba(34, 197, 94, 0.12);
     color: #16803d;

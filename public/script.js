@@ -262,172 +262,88 @@
     //  COURSE CATALOGUE – NEW FUNCTIONALITY
     // ================================================================
 
-    // --- Course Data (verified from repository) ---
-    // Only fields present: id, title, description, duration, format, badge, tags, category
-    const COURSES_DATA = [
-        {
-            id: 'web-dev',
-            title: 'Web Development',
-            description: 'Build production-ready web applications using React, Next.js, APIs, databases, deployment, and SEO.',
-            duration: '10 weeks',
-            format: 'Hybrid',
-            badge: 'Full‑stack',
-            tags: ['React', 'Next.js', 'Node.js', 'PostgreSQL', 'TypeScript', 'Cloud'],
-            category: 'web-dev'
-        },
-        {
-            id: 'web-dev-ai',
-            title: 'Web Development with AI',
-            description: 'Learn modern web development enhanced with artificial intelligence. Build websites and applications faster using AI‑assisted workflows, modern frameworks, APIs, and automation tools.',
-            duration: '7 weeks',
-            format: 'Online',
-            badge: 'AI‑Powered Development',
-            tags: ['HTML', 'CSS', 'JavaScript', 'React', 'Next.js', 'AI Tools'],
-            category: 'web-dev'
-        },
-        {
-            id: 'mobile-dev',
-            title: 'Mobile Development',
-            description: 'Build native and cross‑platform mobile applications for iOS and Android using Swift, Kotlin, and React Native. Learn the full mobile lifecycle.',
-            duration: '14 weeks',
-            format: 'Hybrid',
-            badge: 'Native & Cross‑platform',
-            tags: ['Swift', 'Kotlin', 'React Native', 'Firebase'],
-            category: 'software-eng'
-        },
-        {
-            id: 'data-science',
-            title: 'Data Science',
-            description: 'Learn to extract insights from data using Python, Pandas, machine learning, and data visualization. Build predictive models and data‑driven solutions.',
-            duration: '16 weeks',
-            format: 'Hybrid',
-            badge: 'Analytics & AI',
-            tags: ['Python', 'Pandas', 'Scikit‑learn', 'TensorFlow', 'Tableau'],
-            category: 'data-analytics'
-        },
-        {
-            id: 'python-beginners',
-            title: 'Python for Beginners',
-            description: 'Start your programming journey with Python. Learn programming fundamentals, problem‑solving, automation, and how to build your first applications.',
-            duration: '8 weeks',
-            format: 'Hybrid',
-            badge: 'Beginner Friendly',
-            tags: ['Python', 'Programming Logic', 'Automation', 'Problem Solving'],
-            category: 'programming'
-        },
-        {
-            id: 'python-maintenance',
-            title: 'Python for Maintenance Engineering',
-            description: 'Apply Python programming to engineering workflows. Learn data analysis, automation, equipment monitoring concepts, and tools that improve maintenance processes.',
-            duration: '10 weeks',
-            format: 'Hybrid',
-            badge: 'Engineering Track',
-            tags: ['Python', 'Engineering Automation', 'Data Analysis', 'Industrial Applications'],
-            category: 'programming'
-        },
-        {
-            id: 'ai-agents',
-            title: 'Building AI Agents for Beginners',
-            description: 'Understand how AI agents work and learn to build simple intelligent systems that can reason, use tools, automate tasks, and solve real‑world problems.',
-            duration: '10 weeks',
-            format: 'Hybrid',
-            badge: 'AI Engineering',
-            tags: ['AI Agents', 'LLMs', 'Python', 'Automation', 'APIs'],
-            category: 'ai'
-        },
-        {
-            id: 'prompt-eng',
-            title: 'Prompt Engineering',
-            description: 'Master the skill of communicating with AI effectively. Learn prompt design, AI workflows, automation strategies, and how professionals use AI tools to improve productivity.',
-            duration: '6 weeks',
-            format: 'Hybrid',
-            badge: 'AI Productivity',
-            tags: ['Prompt Design', 'ChatGPT', 'AI Workflows', 'Automation'],
-            category: 'ai'
-        },
-        {
-            id: 'ui-ux',
-            title: 'UI/UX Design',
-            description: 'Master the craft of product design — from user research and wireframing to high‑fidelity prototypes and design systems. Create digital products that people love.',
-            duration: '10 weeks',
-            format: 'Hybrid',
-            badge: 'Product Design',
-            tags: ['Figma', 'User Research', 'Prototyping', 'Design Systems'],
-            category: 'ui-ux'
-        }
-    ];
+    let COURSES_DATA = [];
+    let activeCourseCategory = '';
+    let courseQuery = '';
 
-    // --- Render course cards ---
-    function renderCourses(filter = 'all') {
+    function renderCourses() {
         const container = document.getElementById('courseCardContainer');
         const countDisplay = document.getElementById('resultCount');
         if (!container) return;
-
-        let filtered = COURSES_DATA;
-        if (filter !== 'all') {
-            filtered = COURSES_DATA.filter(c => c.category === filter);
-        }
-
-        // Update result count
-        if (countDisplay) {
-            const categoryMap = {
-                'all': 'All Courses',
-                'web-dev': 'Web Development',
-                'software-eng': 'Software Engineering',
-                'ui-ux': 'UI/UX Design',
-                'data-analytics': 'Data & Analytics',
-                'programming': 'Programming',
-                'ai': 'AI & Emerging Technology'
-            };
-            const label = categoryMap[filter] || 'Courses';
-            countDisplay.textContent = `${label} · ${filtered.length} course${filtered.length !== 1 ? 's' : ''}`;
-        }
-
-        if (filtered.length === 0) {
-            container.innerHTML = `<p class="no-courses">No courses found for this category.</p>`;
+        const query = courseQuery.trim().toLowerCase();
+        const filtered = COURSES_DATA.filter(course =>
+            (!activeCourseCategory || course.category === activeCourseCategory) &&
+            [course.title, course.description, course.category, course.level].join(' ').toLowerCase().includes(query));
+        if (countDisplay) countDisplay.textContent = `${filtered.length} ${filtered.length === 1 ? 'course' : 'courses'}`;
+        container.replaceChildren();
+        if (!filtered.length) {
+            const empty = document.createElement('p');
+            empty.className = 'no-courses';
+            empty.textContent = COURSES_DATA.length ? 'No courses match your search.' : 'No courses have been published yet.';
+            container.append(empty);
             return;
         }
-
-        container.innerHTML = filtered.map(c => `
-            <div class="course-card">
-                <div class="course-image" aria-hidden="true">
-                    <i class="fas fa-graduation-cap"></i>
-                </div>
-                ${c.badge ? `<span class="course-badge">${c.badge}</span>` : ''}
-                <h3>${c.title}</h3>
-                <p>${c.description}</p>
-                <div class="course-meta">
-                    <span><i class="far fa-clock"></i> ${c.duration}</span>
-                    <span><i class="fas fa-laptop"></i> ${c.format}</span>
-                </div>
-                <div class="course-tags">
-                    ${c.tags.map(t => `<span>${t}</span>`).join('')}
-                </div>
-                <!-- No CTA – individual course pages will be added later -->
-            </div>
-        `).join('');
-    }
-
-    // --- Filter button logic ---
-    function initFilters() {
-        const buttons = document.querySelectorAll('.filter-btn');
-        buttons.forEach(btn => {
-            btn.addEventListener('click', function () {
-                buttons.forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                const filter = this.dataset.filter;
-                renderCourses(filter);
-            });
-        });
-    }
-
-    // --- Init courses if the page exists ---
-    function initCourses() {
-        const container = document.getElementById('courseCardContainer');
-        if (container) {
-            renderCourses('all');
-            initFilters();
+        for (const course of filtered) {
+            const card = document.createElement('article');
+            card.className = 'course-card';
+            const badge = document.createElement('span');
+            badge.className = 'course-badge';
+            badge.textContent = [course.category, course.level].filter(Boolean).join(' · ');
+            const title = document.createElement('h3');
+            title.textContent = course.title;
+            const description = document.createElement('p');
+            description.textContent = course.description;
+            const meta = document.createElement('div');
+            meta.className = 'course-meta';
+            meta.textContent = [course.duration, course.format].filter(Boolean).join(' · ');
+            const tags = document.createElement('div');
+            tags.className = 'course-tags';
+            for (const value of (course.tags || []).slice(0, 5)) {
+                const tag = document.createElement('span');
+                tag.textContent = value;
+                tags.append(tag);
+            }
+            const link = document.createElement('a');
+            link.className = 'btn btn-primary btn-sm';
+            link.href = `https://cohort.eloratechinstitute.com/courses/${encodeURIComponent(course.id)}`;
+            link.textContent = 'View course';
+            card.append(badge, title, description, meta, tags, link);
+            container.append(card);
         }
+    }
+
+    async function initCourses() {
+        const container = document.getElementById('courseCardContainer');
+        if (!container) return;
+        const search = document.getElementById('courseSearch');
+        const category = document.getElementById('courseCategory');
+        if (search) search.addEventListener('input', () => { courseQuery = search.value; renderCourses(); });
+        if (category) category.addEventListener('change', () => { activeCourseCategory = category.value; renderCourses(); });
+        try {
+            const response = await fetch('/api/courses');
+            if (!response.ok) throw new Error('Course catalogue unavailable');
+            const body = await response.json();
+            if (!Array.isArray(body.courses)) throw new Error('Invalid course catalogue');
+            COURSES_DATA = body.courses.map(course => ({ ...course, title: course.name }));
+            if (category) {
+                for (const value of [...new Set(COURSES_DATA.map(course => course.category))].sort()) {
+                    const option = document.createElement('option');
+                    option.value = value;
+                    option.textContent = value;
+                    category.append(option);
+                }
+            }
+        } catch {
+            COURSES_DATA = [];
+            const message = document.createElement('p');
+            message.className = 'no-courses';
+            message.textContent = 'The course catalogue is temporarily unavailable. Please try again later.';
+            container.replaceChildren(message);
+            const unavailableCount = document.getElementById('resultCount');
+            if (unavailableCount) unavailableCount.textContent = 'Courses temporarily unavailable';
+            return;
+        }
+        renderCourses();
     }
 
     // ================================================================
@@ -488,6 +404,25 @@
         });
     }
 
+    function updateCohortSummary(cohorts) {
+        const summary = document.querySelector('[data-cohort-summary]');
+        const availability = document.querySelector('[data-cohort-availability]');
+        const openCount = cohorts.filter(cohort => cohort.status === 'open' && cohort.applicationUrl).length;
+        const upcomingCount = cohorts.filter(cohort => cohort.status !== 'completed').length;
+        if (summary) {
+            summary.textContent = openCount
+                ? `${openCount} ${openCount === 1 ? 'Cohort' : 'Cohorts'} Open`
+                : upcomingCount ? 'Upcoming Cohorts' : 'Explore ETI Cohorts';
+        }
+        if (availability) {
+            availability.textContent = openCount
+                ? `Applications are open for ${openCount} ${openCount === 1 ? 'cohort' : 'cohorts'}. Explore the listings for dates, format and fees.`
+                : upcomingCount
+                    ? 'Explore upcoming cohorts and check each listing for dates, format and fees.'
+                    : 'Explore ETI programmes and check back for newly published cohort dates.';
+        }
+    }
+
     async function renderCohorts() {
         const container = document.getElementById('cohortsContainer');
         if (!container) return;
@@ -496,9 +431,11 @@
         try {
             cohorts = await getCohorts();
         } catch {
+            updateCohortSummary([]);
             container.textContent = 'Upcoming cohorts are temporarily unavailable. Please check back soon.';
             return;
         }
+        updateCohortSummary(cohorts);
         container.replaceChildren();
         if (!cohorts.length) {
             container.textContent = 'No upcoming cohorts are published yet. Check back soon.';
