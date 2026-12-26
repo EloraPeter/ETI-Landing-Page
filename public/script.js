@@ -1,15 +1,6 @@
 (function () {
     'use strict';
 
-    // --- Ecosystem page external links (single source of truth) ---
-    // Update URLs here — do not hardcode them elsewhere in the page.
-    var ECOSYSTEM_LINKS = {
-        community: 'https://t.me/eloratechinstitute',
-        // Not live yet: set this once the ETI documentation Google Drive
-        // folder exists, then re-run initEcosystemLinks (or reload).
-        documentation: 'https://drive.google.com/drive/folders/1a1MxFSQQhHxj6E6ur1deg09lZVHtX9bU?usp=sharing'
-    };
-
     // --- DOM refs ---
     const header = document.getElementById('siteHeader');
     const navLinks = document.getElementById('navLinks');
@@ -44,16 +35,20 @@
         const SEO_BY_PAGE = {
             courses: {
                 title: 'Courses & Upcoming Cohorts | Elora Tech Institute',
-                description: 'Explore practical, career-focused technology courses and upcoming cohorts from Elora Tech Institute. Download the course catalogue and apply today.'
+                description: 'Explore the live ETI course catalogue, compare learning paths and review published cohort dates, fees and application status.'
             },
             programs: {
-                title: 'Programs | Elora Tech Institute',
-                description: 'Explore ETI\'s structured technology learning pathways — Software Engineering, AI, Product Design, and more — from beginner fundamentals to real-world projects.'
+                title: 'Our Programmes | Elora Tech Institute',
+                description: 'Explore ETI learning areas, the capabilities they support and how learning connects to practical experience.'
             },
-            services: {
-                title: 'Work With ETI — Software, Web & Design Services | Elora Tech Institute',
-                description: 'Need technology built for your business, startup, or organization? ETI designs and builds websites, web apps, software, UI/UX, and AI-powered solutions.'
-            }
+            ecosystem: {
+                title: 'The ETI Ecosystem | Elora Tech Institute',
+                description: 'Explore ETI learning platforms and resources, how they connect, and the initiatives the institution is building towards.'
+            },
+            faq: {
+                title: 'Frequently Asked Questions | Elora Tech Institute',
+                description: 'Answers about ETI programmes, eligibility, fees, learning formats, support, certificates and applications.'
+            },
         };
 
         const seo = SEO_BY_PAGE[pageId];
@@ -75,6 +70,9 @@
             if (page) navigateTo(page);
             // Update URL hash
             if (page) window.location.hash = '#' + page;
+            if (page === 'courses' && this.hasAttribute('data-scroll-to-cohorts')) {
+                window.setTimeout(() => document.getElementById('cohorts')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+            }
         });
     });
 
@@ -235,149 +233,296 @@
         }
     });
 
-    // --- Wire up Ecosystem page links from ECOSYSTEM_LINKS ---
-    function initEcosystemLinks() {
-        var communityLink = document.getElementById('ecosystemCommunityLink');
-        if (communityLink && ECOSYSTEM_LINKS.community) {
-            communityLink.href = ECOSYSTEM_LINKS.community;
+    function initFaqSearch() {
+        const input = document.getElementById('faqSearch');
+        const status = document.getElementById('faqSearchStatus');
+        const empty = document.getElementById('faqNoResults');
+        const categories = [...document.querySelectorAll('[data-faq-category]')];
+        if (!input || !categories.length) return;
+        const allItems = categories.flatMap(category => [...category.querySelectorAll('[data-faq-item]')]);
+        function update() {
+            const query = input.value.trim().toLowerCase();
+            let visibleCount = 0;
+            let visibleCategories = 0;
+            categories.forEach(category => {
+                const items = [...category.querySelectorAll('[data-faq-item]')];
+                let categoryVisible = 0;
+                items.forEach(item => {
+                    const match = !query || item.textContent.toLowerCase().includes(query);
+                    item.hidden = !match;
+                    if (match) {
+                        categoryVisible++;
+                        if (query) item.open = true;
+                    } else {
+                        item.open = false;
+                    }
+                });
+                category.hidden = categoryVisible === 0;
+                if (categoryVisible) visibleCategories++;
+                visibleCount += categoryVisible;
+            });
+            if (!query) allItems.forEach(item => { item.open = false; });
+            if (status) status.textContent = query
+                ? `${visibleCount} matching ${visibleCount === 1 ? 'answer' : 'answers'} across ${visibleCategories} ${visibleCategories === 1 ? 'topic' : 'topics'}`
+                : `${allItems.length} answers across ${categories.length} topics`;
+            if (empty) empty.hidden = visibleCount !== 0;
         }
-
-        // Documentation has no real destination yet — leave the card as a
-        // plain, non-clickable div (its current behavior) until
-        // ECOSYSTEM_LINKS.documentation is set above.
-        var docCard = document.getElementById('ecosystemDocumentationLink');
-        if (docCard && ECOSYSTEM_LINKS.documentation) {
-            var docLink = document.createElement('a');
-            docLink.id = docCard.id;
-            docLink.className = docCard.className;
-            docLink.href = ECOSYSTEM_LINKS.documentation;
-            docLink.target = '_blank';
-            docLink.rel = 'noopener noreferrer';
-            docLink.innerHTML = docCard.innerHTML;
-            docCard.replaceWith(docLink);
-        }
+        input.addEventListener('input', update);
+        update();
     }
 
     // ================================================================
-    //  COURSE CATALOGUE – NEW FUNCTIONALITY
+    //  LIVE COURSE CATALOGUE
     // ================================================================
-
     let COURSES_DATA = [];
-    let activeCourseCategory = '';
+    let COURSE_COHORTS = [];
+    let courseLoadState = 'loading';
+    let cohortLoadState = 'loading';
     let courseQuery = '';
+    const courseFilters = { category: '', level: '', format: '', duration: '', availability: '' };
+
+    const COURSE_AVAILABILITY = {
+        open: 'Open for registration',
+        coming: 'Coming soon',
+        full: 'Full',
+        closed: 'Registration closed',
+        none: 'No cohort scheduled',
+        checking: 'Checking cohort availability',
+        unavailable: 'Availability unavailable'
+    };
+
+    function courseAvailability(course) {
+        if (cohortLoadState === 'loading') return { key: 'checking', label: COURSE_AVAILABILITY.checking };
+        if (cohortLoadState !== 'loaded') return { key: 'unavailable', label: COURSE_AVAILABILITY.unavailable };
+        const linked = COURSE_COHORTS.filter(cohort => cohort.curriculumId && cohort.curriculumId === course.id);
+        if (linked.some(cohort => cohort.status === 'open' && cohort.applicationUrl)) {
+            return { key: 'open', label: COURSE_AVAILABILITY.open };
+        }
+        if (linked.some(cohort => cohort.status === 'coming' || cohort.status === 'soon')) {
+            return { key: 'coming', label: COURSE_AVAILABILITY.coming };
+        }
+        if (linked.some(cohort => cohort.status === 'full')) return { key: 'full', label: COURSE_AVAILABILITY.full };
+        if (linked.length) return { key: 'closed', label: COURSE_AVAILABILITY.closed };
+        return { key: 'none', label: COURSE_AVAILABILITY.none };
+    }
+
+    function populateCourseFilter(id, placeholder, values) {
+        const select = document.getElementById(id);
+        if (!select) return;
+        const selected = select.value;
+        select.replaceChildren();
+        const initial = document.createElement('option');
+        initial.value = '';
+        initial.textContent = placeholder;
+        select.append(initial);
+        [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b)).forEach(value => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = value;
+            select.append(option);
+        });
+        if ([...select.options].some(option => option.value === selected)) select.value = selected;
+    }
+
+    function setCourseFilters() {
+        populateCourseFilter('courseCategory', 'All learning areas', COURSES_DATA.map(course => course.category));
+        populateCourseFilter('courseLevel', 'All experience levels', COURSES_DATA.map(course => course.level));
+        populateCourseFilter('courseFormat', 'All formats', COURSES_DATA.map(course => course.format));
+        populateCourseFilter('courseDuration', 'All durations', COURSES_DATA.map(course => course.duration));
+        populateCourseFilter('courseAvailability', 'All availability', Object.values(COURSE_AVAILABILITY));
+    }
+
+    function makeCourseEmptyState(title, description, actions = []) {
+        const box = document.createElement('div');
+        box.className = 'catalogue-empty-state';
+        const heading = document.createElement('h3');
+        heading.textContent = title;
+        const copy = document.createElement('p');
+        copy.textContent = description;
+        box.append(heading, copy);
+        if (actions.length) {
+            const actionRow = document.createElement('div');
+            actionRow.className = 'catalogue-empty-actions';
+            actions.forEach(action => actionRow.append(action));
+            box.append(actionRow);
+        }
+        return box;
+    }
+
+    function coursePageButton(label, page, className = 'btn btn-secondary') {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = className;
+        button.textContent = label;
+        button.addEventListener('click', () => navigateTo(page));
+        return button;
+    }
 
     function renderCourses() {
         const container = document.getElementById('courseCardContainer');
         const countDisplay = document.getElementById('resultCount');
         if (!container) return;
-        const query = courseQuery.trim().toLowerCase();
-        const filtered = COURSES_DATA.filter(course =>
-            (!activeCourseCategory || course.category === activeCourseCategory) &&
-            [course.title, course.description, course.category, course.level].join(' ').toLowerCase().includes(query));
-        if (countDisplay) countDisplay.textContent = `${filtered.length} ${filtered.length === 1 ? 'course' : 'courses'}`;
-        container.replaceChildren();
-        if (!filtered.length) {
-            const empty = document.createElement('p');
-            empty.className = 'no-courses';
-            empty.textContent = COURSES_DATA.length ? 'No courses match your search.' : 'No courses have been published yet.';
-            container.append(empty);
+
+        if (courseLoadState === 'error') return;
+        if (courseLoadState === 'loading') {
+            container.replaceChildren(Object.assign(document.createElement('p'), { className: 'no-courses', textContent: 'Loading published courses…' }));
+            if (countDisplay) countDisplay.textContent = 'Loading published courses…';
             return;
         }
+        if (!COURSES_DATA.length) {
+            if (countDisplay) countDisplay.textContent = 'No published courses yet';
+            container.replaceChildren(makeCourseEmptyState(
+                'We’re preparing the next learning experience.',
+                'The course catalogue is being updated. Explore ETI programmes, connect with the community or contact our team about future learning opportunities.',
+                [coursePageButton('Explore our programmes', 'programs', 'btn btn-primary'), coursePageButton('Contact ETI', 'contact'), (() => { const link = document.createElement('a'); link.className = 'btn btn-secondary'; link.href = 'https://t.me/eloratechinstitute'; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.textContent = 'Join the ETI Community'; return link; })()]
+            ));
+            return;
+        }
+
+        const query = courseQuery.trim().toLowerCase();
+        const filtered = COURSES_DATA.filter(course => {
+            const availability = courseAvailability(course);
+            const searchable = [course.name, course.description, course.category, course.level, ...(course.tags || [])].join(' ').toLowerCase();
+            return (!courseFilters.category || course.category === courseFilters.category)
+                && (!courseFilters.level || course.level === courseFilters.level)
+                && (!courseFilters.format || course.format === courseFilters.format)
+                && (!courseFilters.duration || course.duration === courseFilters.duration)
+                && (!courseFilters.availability || availability.label === courseFilters.availability)
+                && (!query || searchable.includes(query));
+        });
+        container.replaceChildren();
+        if (countDisplay) countDisplay.textContent = `${filtered.length} ${filtered.length === 1 ? 'course' : 'courses'}${courseFilters.availability && cohortLoadState === 'loading' ? ' · checking cohort availability' : ''}`;
+        if (!filtered.length) {
+            const clear = document.createElement('button');
+            clear.type = 'button';
+            clear.className = 'btn btn-secondary';
+            clear.textContent = 'Clear filters';
+            clear.addEventListener('click', () => {
+                courseQuery = '';
+                Object.keys(courseFilters).forEach(key => { courseFilters[key] = ''; });
+                const search = document.getElementById('courseSearch');
+                if (search) search.value = '';
+                ['courseCategory', 'courseLevel', 'courseFormat', 'courseDuration', 'courseAvailability'].forEach(id => {
+                    const select = document.getElementById(id);
+                    if (select) select.value = '';
+                });
+                renderCourses();
+            });
+            container.append(makeCourseEmptyState('No courses match those filters.', 'Try another skill, technology or learning area.', [clear]));
+            if (countDisplay) countDisplay.textContent = 'No matching courses';
+            return;
+        }
+
         for (const course of filtered) {
             const card = document.createElement('article');
             card.className = 'course-card';
-            const badge = document.createElement('span');
-            badge.className = 'course-badge';
-            badge.textContent = [course.category, course.level].filter(Boolean).join(' · ');
+            const category = document.createElement('span');
+            category.className = 'course-badge';
+            category.textContent = course.category || 'ETI programme';
             const title = document.createElement('h3');
-            title.textContent = course.title;
+            title.textContent = course.name;
             const description = document.createElement('p');
-            description.textContent = course.description;
-            const meta = document.createElement('div');
-            meta.className = 'course-meta';
-            meta.textContent = [course.duration, course.format].filter(Boolean).join(' · ');
+            description.textContent = course.description || 'Explore the course page for its learning details and requirements.';
+            const details = document.createElement('dl');
+            details.className = 'course-details';
+            [[ 'Experience level', course.level ], [ 'Format', course.format ], [ 'Duration', course.duration ]].forEach(([label, value]) => {
+                if (!value) return;
+                const group = document.createElement('div');
+                const term = document.createElement('dt'); term.textContent = label;
+                const detail = document.createElement('dd'); detail.textContent = value;
+                group.append(term, detail); details.append(group);
+            });
             const tags = document.createElement('div');
             tags.className = 'course-tags';
-            for (const value of (course.tags || []).slice(0, 5)) {
-                const tag = document.createElement('span');
-                tag.textContent = value;
-                tags.append(tag);
-            }
+            (course.tags || []).slice(0, 6).forEach(value => {
+                const tag = document.createElement('span'); tag.textContent = value; tags.append(tag);
+            });
+            const status = courseAvailability(course);
+            const availability = document.createElement('p');
+            availability.className = `course-availability availability-${status.key}`;
+            availability.textContent = status.label;
             const link = document.createElement('a');
             link.className = 'btn btn-primary btn-sm';
             link.href = `https://cohort.eloratechinstitute.com/courses/${encodeURIComponent(course.id)}`;
-            link.textContent = 'View course';
-            card.append(badge, title, description, meta, tags, link);
+            link.textContent = 'Explore course';
+            card.append(category, title, description, details);
+            if (tags.childElementCount) card.append(tags);
+            card.append(availability, link);
             container.append(card);
         }
+    }
+
+    function renderCourseLoadError() {
+        const container = document.getElementById('courseCardContainer');
+        const countDisplay = document.getElementById('resultCount');
+        if (!container) return;
+        if (countDisplay) countDisplay.textContent = 'Could not load courses';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'btn btn-primary';
+        retry.textContent = 'Try again';
+        retry.addEventListener('click', initCourses);
+        container.replaceChildren(makeCourseEmptyState(
+            'We couldn’t load the catalogue right now.',
+            'Please try again. If the problem continues, contact ETI and we’ll help you find current programme information.',
+            [retry, coursePageButton('Contact ETI', 'contact')]
+        ));
     }
 
     async function initCourses() {
         const container = document.getElementById('courseCardContainer');
         if (!container) return;
         const search = document.getElementById('courseSearch');
-        const category = document.getElementById('courseCategory');
-        if (search) search.addEventListener('input', () => { courseQuery = search.value; renderCourses(); });
-        if (category) category.addEventListener('change', () => { activeCourseCategory = category.value; renderCourses(); });
+        if (search && !search.dataset.bound) {
+            search.dataset.bound = 'true';
+            search.addEventListener('input', () => { courseQuery = search.value; renderCourses(); });
+        }
+        [['courseCategory', 'category'], ['courseLevel', 'level'], ['courseFormat', 'format'], ['courseDuration', 'duration'], ['courseAvailability', 'availability']].forEach(([id, key]) => {
+            const select = document.getElementById(id);
+            if (select && !select.dataset.bound) {
+                select.dataset.bound = 'true';
+                select.addEventListener('change', () => { courseFilters[key] = select.value; renderCourses(); });
+            }
+        });
+        courseLoadState = 'loading';
+        renderCourses();
         try {
-            const response = await fetch('/api/courses');
+            const response = await fetch('/api/courses', { cache: 'no-store' });
             if (!response.ok) throw new Error('Course catalogue unavailable');
             const body = await response.json();
             if (!Array.isArray(body.courses)) throw new Error('Invalid course catalogue');
-            COURSES_DATA = body.courses.map(course => ({ ...course, title: course.name }));
-            if (category) {
-                for (const value of [...new Set(COURSES_DATA.map(course => course.category))].sort()) {
-                    const option = document.createElement('option');
-                    option.value = value;
-                    option.textContent = value;
-                    category.append(option);
-                }
-            }
+            COURSES_DATA = body.courses.filter(course => course && course.id && course.name).map(course => ({
+                ...course,
+                category: course.category || 'Other',
+                level: course.level || '',
+                format: course.format || '',
+                duration: course.duration || '',
+                tags: Array.isArray(course.tags) ? course.tags : []
+            }));
+            courseLoadState = 'loaded';
+            setCourseFilters();
+            const updated = document.querySelector('[data-catalogue-updated]');
+            if (updated) updated.textContent = `Live listings refreshed ${new Intl.DateTimeFormat('en-NG', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date())}`;
+            renderCourses();
         } catch {
-            COURSES_DATA = [];
-            const message = document.createElement('p');
-            message.className = 'no-courses';
-            message.textContent = 'The course catalogue is temporarily unavailable. Please try again later.';
-            container.replaceChildren(message);
-            const unavailableCount = document.getElementById('resultCount');
-            if (unavailableCount) unavailableCount.textContent = 'Courses temporarily unavailable';
-            return;
+            courseLoadState = 'error';
+            renderCourseLoadError();
         }
-        renderCourses();
     }
 
-    // ================================================================
-    //  COURSE CATALOGUE PDF DOWNLOAD
-    // ================================================================
-    // Single source of truth for the downloadable catalogue file.
-    // Replace `url` once the official ETI course catalogue PDF is ready —
-    // nothing else on the page needs to change.
-    const CATALOGUE_CONFIG = {
-        // TODO: replace with the real path once the PDF exists, e.g.
-        // '/assets/eti-course-catalogue.pdf'
-        url: 'ETI-Course-Catalogue-2026-Premium-Edition.pdf',
-        filename: 'ETI-Course-Catalogue.pdf'
-    };
-
-    function initCatalogueDownload() {
-        const buttons = document.querySelectorAll('[data-catalogue-download]');
-        if (!buttons.length) return;
-
-        buttons.forEach(btn => {
-            if (CATALOGUE_CONFIG.url) {
-                btn.setAttribute('href', CATALOGUE_CONFIG.url);
-                btn.setAttribute('download', CATALOGUE_CONFIG.filename);
-                btn.removeAttribute('aria-disabled');
-            } else {
-                // No PDF supplied yet — keep the button visible but inert,
-                // and tell the visitor honestly rather than 404-ing.
-                btn.setAttribute('href', '#');
-                btn.setAttribute('aria-disabled', 'true');
-                btn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    showToast('The course catalogue PDF is coming soon. In the meantime, browse the courses below.', 'info');
-                });
-            }
+    function initPrintCatalogue() {
+        document.querySelectorAll('[data-print-catalogue]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (courseLoadState === 'loading') {
+                    showToast('The live catalogue is still loading. Please try again in a moment.', 'info');
+                    return;
+                }
+                if (courseLoadState === 'error') {
+                    showToast('The live catalogue could not be loaded. Try again before saving it.', 'error');
+                    return;
+                }
+                window.print();
+            });
         });
     }
 
@@ -404,41 +549,60 @@
         });
     }
 
-    function updateCohortSummary(cohorts) {
+    function updateCohortSummary(cohorts, state = 'loaded') {
         const summary = document.querySelector('[data-cohort-summary]');
         const availability = document.querySelector('[data-cohort-availability]');
+        if (state !== 'loaded') {
+            if (summary) summary.textContent = 'Cohort availability unavailable';
+            if (availability) availability.textContent = 'We could not load cohort dates or application status. Please retry.';
+            return;
+        }
         const openCount = cohorts.filter(cohort => cohort.status === 'open' && cohort.applicationUrl).length;
         const upcomingCount = cohorts.filter(cohort => cohort.status !== 'completed').length;
-        if (summary) {
-            summary.textContent = openCount
-                ? `${openCount} ${openCount === 1 ? 'Cohort' : 'Cohorts'} Open`
-                : upcomingCount ? 'Upcoming Cohorts' : 'Explore ETI Cohorts';
-        }
-        if (availability) {
-            availability.textContent = openCount
-                ? `Applications are open for ${openCount} ${openCount === 1 ? 'cohort' : 'cohorts'}. Explore the listings for dates, format and fees.`
-                : upcomingCount
-                    ? 'Explore upcoming cohorts and check each listing for dates, format and fees.'
-                    : 'Explore ETI programmes and check back for newly published cohort dates.';
-        }
+        if (summary) summary.textContent = openCount ? `${openCount} ${openCount === 1 ? 'Cohort' : 'Cohorts'} Open` : upcomingCount ? 'Upcoming Cohorts' : 'Explore ETI Cohorts';
+        if (availability) availability.textContent = openCount
+            ? `Applications are open for ${openCount} ${openCount === 1 ? 'cohort' : 'cohorts'}. Explore the listings for dates, format and fees.`
+            : upcomingCount ? 'Explore upcoming cohorts and check each listing for dates, format and fees.'
+                : 'Explore ETI programmes and check back for newly published cohort dates.';
     }
 
     async function renderCohorts() {
         const container = document.getElementById('cohortsContainer');
         if (!container) return;
         container.textContent = 'Loading upcoming cohorts…';
+        cohortLoadState = 'loading';
+        renderCourses();
         let cohorts;
         try {
             cohorts = await getCohorts();
         } catch {
-            updateCohortSummary([]);
-            container.textContent = 'Upcoming cohorts are temporarily unavailable. Please check back soon.';
+            cohortLoadState = 'error';
+            COURSE_COHORTS = [];
+            updateCohortSummary([], 'error');
+            const retry = document.createElement('button');
+            retry.type = 'button';
+            retry.className = 'btn btn-primary';
+            retry.textContent = 'Try again';
+            retry.addEventListener('click', renderCohorts);
+            const message = makeCourseEmptyState('We couldn’t load cohort information right now.', 'Course availability and application dates could not be checked. Please try again.', [retry]);
+            container.replaceChildren(message);
+            renderCourses();
             return;
         }
-        updateCohortSummary(cohorts);
+        COURSE_COHORTS = cohorts;
+        const hasCourseLinks = cohorts.every(cohort => Object.hasOwn(cohort, 'curriculumId'));
+        cohortLoadState = hasCourseLinks ? 'loaded' : 'unavailable';
+        updateCohortSummary(cohorts, 'loaded');
         container.replaceChildren();
         if (!cohorts.length) {
-            container.textContent = 'No upcoming cohorts are published yet. Check back soon.';
+            const community = document.createElement('a');
+            community.className = 'btn btn-primary';
+            community.href = 'https://t.me/eloratechinstitute';
+            community.target = '_blank';
+            community.rel = 'noopener noreferrer';
+            community.textContent = 'Join the ETI Community';
+            container.append(makeCourseEmptyState('No new cohorts have been announced yet.', 'We’re preparing future learning opportunities. Join the ETI Community for programme announcements and registration dates.', [community]));
+            renderCourses();
             return;
         }
         function element(tag, className, text) {
@@ -448,12 +612,12 @@
             return node;
         }
         for (const cohort of cohorts) {
-            const card = element('div', 'cohort-card');
+            const card = element('article', 'cohort-card');
             const status = Object.hasOwn(COHORT_STATUS_LABELS, cohort.status) ? cohort.status : 'coming';
             card.append(element('span', 'cohort-status status-' + (status === 'completed' ? 'full' : status), COHORT_STATUS_LABELS[status]));
             card.append(element('span', 'cohort-program', cohort.program));
             card.append(element('h3', '', cohort.title));
-            card.append(element('p', 'cohort-desc', cohort.description));
+            if (cohort.description) card.append(element('p', 'cohort-desc', cohort.description));
             const meta = element('div', 'cohort-meta');
             for (const value of [formatCohortDate(cohort.startDate), cohort.duration, cohort.format, cohort.tuition]) {
                 if (value) meta.append(element('span', '', value));
@@ -468,16 +632,11 @@
             const details = element('a', 'btn btn-secondary btn-sm', 'View Cohort');
             details.href = cohort.viewUrl;
             actions.append(details);
-            if (!cohort.applicationUrl && status !== 'completed') {
-                const notify = element('a', 'btn btn-secondary btn-sm', 'Get Notified');
-                notify.href = cohort.viewUrl;
-                actions.append(notify);
-            }
             card.append(actions);
             container.append(card);
         }
+        renderCourses();
     }
-
 
     // ================================================================
     //  PROJECT ENQUIRY FORM ("Work With ETI")
@@ -552,9 +711,9 @@
     const footerYear = document.getElementById('footerYear');
     if (footerYear) footerYear.textContent = String(new Date().getFullYear());
     initFromHash();
-    initEcosystemLinks();
+    initFaqSearch();
     initCourses();
-    initCatalogueDownload();
+    initPrintCatalogue();
     renderCohorts();
     initProjectForm();
 
